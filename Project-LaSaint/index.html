@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Saint Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    /* Slideshow background */
+    #slideshow {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      overflow: hidden;
+    }
+
+    #slideshow img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+    }
+
+    #slideshow img.active {
+      opacity: 1;
+    }
+
+    /* Canvas for PS4 waves and PS5 stars */
+    #background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+
+    /* Overlay for content */
+    .content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      top: 40%;
+    }
+
+    h1 {
+      font-size: 3rem;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(0,0,0,0.6);
+    }
+  </style>
+</head>
+<body>
+  <!-- Slideshow -->
+  <div id="slideshow">
+    <img src="wallpapers/wall1.jpg" class="active">
+    <img src="wallpapers/wall2.jpg">
+    <img src="wallpapers/wall3.jpg">
+        <!-- Add more of your chosen wallpapers here -->
+  </div>
+
+  <!-- PS4 Waves + PS5 Stars Canvas -->
+  <canvas id="background"></canvas>
+
+  <div class="content">
+    <h1>La Saint Says Hi!!!</h1>
+ <p>SOMETHING BIG IS COOKING (just wait small hehe).</p>
+  </div>
+
+  <script>
+    // Slideshow logic
+    const slides = document.querySelectorAll("#slideshow img");
+    let current = 0;
+    setInterval(() => {
+      slides[current].classList.remove("active");
+      current = (current + 1) % slides.length;
+      slides[current].classList.add("active");
+    }, 8000); // change every 8 seconds
+
+    // Canvas setup
+    const canvas = document.getElementById("background");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let stars = [];
+    let waves = [];
+    const waveCount = 3;
+
+    // Generate stars (PS5-style)
+    function initStars() {
+      stars = [];
+      for (let i = 0; i < 200; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.5,
+          speed: Math.random() * 0.5 + 0.2
+        });
+      }
+    }
+
+    // Generate PS4 waves
+    function initWaves() {
+      waves = [];
+      for (let i = 0; i < waveCount; i++) {
+        waves.push({
+          amplitude: 50 + Math.random() * 30,
+          wavelength: 200 + Math.random() * 100,
+          speed: 0.02 + Math.random() * 0.02,
+          offset: i * 100
+        });
+      }
+    }
+
+    function drawWaves(time) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(0,150,255,0.6)";
+      waves.forEach((wave, index) => {
+        ctx.beginPath();
+        for (let x = 0; x < canvas.width; x++) {
+          const y = Math.sin((x + wave.offset + time * wave.speed) / wave.wavelength) * wave.amplitude + canvas.height / 2 + index * 50;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function drawStars() {
+      ctx.fillStyle = "white";
+      stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        star.y += star.speed;
+        if (star.y > canvas.height) {
+          star.y = 0;
+          star.x = Math.random() * canvas.width;
+        }
+      });
+    }
+
+    function animate(time) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawStars();
+      drawWaves(time);
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initStars();
+      initWaves();
+    });
+
+    initStars();
+    initWaves();
+    animate(0);
+  </script>
+</body>
+</html>
